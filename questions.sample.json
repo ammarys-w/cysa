@@ -1,0 +1,11 @@
+[
+  {
+    "text": "Which tool is primarily used to capture and analyze network packets?",
+    "options": ["Wireshark", "Nessus", "Nmap", "Burp Suite"],
+    "correct": [0],
+    "explanation": "Wireshark is a packet analyzer.",
+    "exam": "cysa",
+    "priority": 2,
+    "verified": false
+  }
+]
