@@ -1,0 +1,6 @@
+.env
+*.pdf
+data/
+images/
+__pycache__/
+*.py[cod]

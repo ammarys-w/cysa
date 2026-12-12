@@ -1,119 +1,230 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>CySA+ Practice</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mut:#667085;--line:#dfe3ea;--acc:#2457d6;--ok:#1a7f4b;--bad:#c2331f;--okbg:#e5f5ec;--badbg:#fbe9e6}
-@media(prefers-color-scheme:dark){:root{--bg:#101216;--card:#181b21;--ink:#eceef2;--mut:#98a1b2;--line:#2a2f39;--acc:#7da2ff;--ok:#4cc38a;--bad:#ff8a78;--okbg:#12301f;--badbg:#3a1a15}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}h1{font-size:1.3rem;margin:0}
-.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}.btn.on,.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.d{color:var(--bad)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tag{font-size:.75rem;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--mut)}.tag.cysa{color:var(--ok);border-color:var(--ok)}.tag.secplus{color:#b26b00;border-color:#b26b00}.tag.unsure{color:var(--bad);border-color:var(--bad)}
-.opt{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
-img.q{max-width:100%;border-radius:8px;border:1px solid var(--line);margin:8px 0}
-textarea,select,input[type=text],input[type=email]{font:inherit;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
-label.s{display:flex;gap:6px;align-items:center}.mut{color:var(--mut);font-size:.9rem}.mrow{border-top:1px solid var(--line);padding:12px 0}.mrow select{width:auto}.hide{display:none}
-</style></head><body><main>
-<header><h1>🛡️ CySA+ Practice</h1><div class="row"><button class="btn on" id="tS">Study</button><button class="btn hide" id="tM">Manage</button><button class="btn" id="aB">Admin login</button></div></header>
-<div id="login" class="card hide"><div class="row"><input type="email" id="em" placeholder="admin email" style="flex:1"><button class="btn p" id="send">Send login link</button></div></div>
-<div id="msg" class="mut"></div>
-<section id="study"><div class="card" id="filters"></div><div id="quiz"></div></section>
-<section id="manage" class="hide">
- <div class="card"><h2 style="margin-top:0;font-size:1.05rem">Add a question</h2>
-  <textarea id="aQ" rows="3" placeholder="Question text"></textarea>
-  <textarea id="aO" rows="5" placeholder="One option per line. Start each correct option with *"></textarea>
-  <textarea id="aE" rows="2" placeholder="Explanation (optional)"></textarea>
-  <div class="row" style="margin-top:8px"><select id="aX"><option value="unsure">Exam: not sure</option><option value="cysa">CySA+</option><option value="secplus">Security+</option><option value="other">Other</option></select>
-  <select id="aP"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select>
-  <label class="s"><input type="checkbox" id="aI"> needs picture</label><button class="btn p" id="aAdd">Add</button></div></div>
- <div class="card"><h2 style="margin-top:0;font-size:1.05rem">Bulk import (JSON)</h2>
-  <p class="mut">See questions.sample.json. <code>correct</code> = zero-based option numbers. Duplicates are skipped automatically.</p>
-  <textarea id="bJ" rows="4"></textarea><div class="row" style="margin-top:8px"><button class="btn p" id="bGo">Import</button></div></div>
- <div class="card" id="list"></div></section></main>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CySA+ Practice</title>
+  <style>
+    :root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mut:#667085;--line:#dfe3ea;--acc:#2457d6;--ok:#1a7f4b;--bad:#c2331f;--okbg:#e5f5ec;--badbg:#fbe9e6}
+    @media(prefers-color-scheme:dark){:root{--bg:#101216;--card:#181b21;--ink:#eceef2;--mut:#98a1b2;--line:#2a2f39;--acc:#7da2ff;--ok:#4cc38a;--bad:#ff8a78;--okbg:#12301f;--badbg:#3a1a15}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:760px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+    h1,h2,h3{margin-top:0}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer}
+    .btn.on,.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.d{color:var(--bad)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+    .tag{font-size:.75rem;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--mut)}.tag.badge{color:#fff;background:var(--bad);border-color:var(--bad)}
+    .opt{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
+    img.q{max-width:100%;border-radius:8px;border:1px solid var(--line);margin:8px 0;cursor:zoom-in}textarea,select,input[type=text],input[type=email],input[type=number]{font:inherit;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+    label.s{display:flex;gap:6px;align-items:center}.mut{color:var(--mut);font-size:.9rem}.hide{display:none!important}.mrow{border-top:1px solid var(--line);padding:12px 0}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>CySA+ Practice</h1><div class="row">
+    <button class="btn on" id="studyTab">Study</button>
+    <button class="btn hide" id="manageTab">Manage</button>
+    <button class="btn" id="authButton">Admin login</button>
+  </div></header>
+  <div id="login" class="card hide">
+    <h2>Sign in</h2><p class="mut">Enter your email to receive a login link.</p>
+    <div class="row"><input type="email" id="email" placeholder="you@example.com" style="flex:1"><button class="btn p" id="sendLink">Send login link</button></div>
+  </div>
+  <div id="deny" class="card hide"><h2>Access required</h2><p>Ask the owner for access.</p></div>
+  <div id="msg" class="mut"></div>
+  <section id="app" class="hide">
+    <section id="study">
+      <div class="card" id="controls"></div>
+      <div id="quiz"></div>
+    </section>
+    <section id="manage" class="hide">
+      <div class="card"><h2>Add a question</h2>
+        <textarea id="aQ" rows="3" placeholder="Question text"></textarea>
+        <textarea id="aO" rows="5" placeholder="One option per line. Start correct options with *"></textarea>
+        <textarea id="aE" rows="2" placeholder="Explanation"></textarea>
+        <div class="row" style="margin-top:8px">
+          <select id="aType"><option value="mcq">MCQ</option><option value="multi">Multi</option><option value="hotspot">Hotspot</option><option value="scenario">Scenario</option></select>
+          <select id="aExam"><option value="unsure">Not sure</option><option value="cysa">CySA+</option><option value="secplus">Security+</option><option value="other">Other</option></select>
+          <select id="aPriority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select>
+          <button class="btn p" id="aAdd">Add</button>
+        </div>
+      </div>
+      <div class="card"><h2>Bulk import (JSON)</h2>
+        <p class="mut">Paste an array of questions. Duplicates are skipped by question number.</p>
+        <textarea id="bulkJson" rows="5"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn p" id="bulkImport">Import</button></div>
+      </div>
+      <div class="card" id="list"></div>
+    </section>
+  </section>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
-const EX={cysa:"CySA+",secplus:"Security+",other:"Other",unsure:"Not sure"},BK="question-images";
-const sb=supabase.createClient(CFG.url,CFG.key),$=s=>document.querySelector(s);
-let Q=[],admin=false,queue=[],qi=0,st={r:0,w:0},pend=null;
-let S={cysa:true,secplus:false,other:false,unsure:true,badge:true,prio:3,rand:true};
-try{Object.assign(S,JSON.parse(localStorage.getItem("cs")||"{}"))}catch(e){}
-const keep=()=>{try{localStorage.setItem("cs",JSON.stringify(S))}catch(e){}};
+const EX={cysa:"CySA+",secplus:"Security+",other:"Other",unsure:"Not sure"};
+const BK="question-images", sb=supabase.createClient(CFG.url,CFG.key), $=s=>document.querySelector(s);
+let questions=[], queue=[], qi=0, session=null, allowed=false, admin=false, stats={r:0,w:0};
+let wrongOnly=false;
+const state={exam:"all",type:"all",priority:3,flagged:false,random:true,examLabel:true,search:""};
 const msg=t=>$("#msg").textContent=t||"";
-function h(tag,p,...k){const e=document.createElement(tag);for(const n in p||{}){if(n==="class")e.className=p[n];else if(n.startsWith("on"))e.addEventListener(n.slice(2),p[n]);else if(n in e)e[n]=p[n];else e.setAttribute(n,p[n])}k.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c==null?"":c)));return e}
-function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const imgUrl=p=>sb.storage.from(BK).getPublicUrl(p).data.publicUrl;
-const KEEP=/\b(all|none|both|neither)\b[^|]*\b(above|these|them)\b|\b[A-E]\s*(and|&)\s*[A-E]\b/i;
+const h=(tag,p,...children)=>{const e=document.createElement(tag);Object.entries(p||{}).forEach(([n,v])=>{if(n==="class")e.className=v;else if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n in e)e[n]=v;else e.setAttribute(n,v)});children.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c==null?"":c)));return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-async function load(){const{data,error}=await sb.from("questions").select("*").order("created_at");
- if(error)return msg("Couldn’t load questions: "+error.message);Q=data;msg();renderFilters();if(admin)renderList();if(!queue.length)build()}
-const filt=()=>Q.filter(q=>S[q.exam]&&q.priority<=S.prio);
-function build(){const f=filt();queue=S.rand?[1,2,3].flatMap(p=>shuf(f.filter(q=>q.priority===p))):f.slice().sort((a,b)=>a.priority-b.priority);qi=0;st={r:0,w:0};renderQuiz()}
-function renderFilters(){const f=$("#filters");f.replaceChildren();
- const cb=(k,l)=>h("label",{class:"s"},h("input",{type:"checkbox",checked:!!S[k],onchange:e=>{S[k]=e.target.checked;keep();build();renderFilters()}}),l);
- f.append(h("div",{class:"row"},cb("cysa","CySA+"),cb("secplus","Security+"),cb("other","Other"),cb("unsure","Not sure")),
-  h("div",{class:"row",style:"margin-top:8px"},cb("badge","Show exam label"),cb("rand","Random order within priority"),
-   h("label",{class:"s"},"Priority:",h("select",{onchange:e=>{S.prio=+e.target.value;keep();build();renderFilters()}},...[[1,"High only"],[2,"High + medium"],[3,"All"]].map(([v,l])=>h("option",{value:v,selected:S.prio===v},l))))),
-  h("div",{class:"mut",style:"margin-top:6px"},filt().length+" of "+Q.length+" questions match"))}
-function renderQuiz(){const box=$("#quiz");box.replaceChildren();
- if(!Q.length)return box.append(h("div",{class:"card mut"},"No questions yet."));
- if(!queue.length)return box.append(h("div",{class:"card mut"},"No questions match these filters."));
- if(qi>=queue.length)return box.append(h("div",{class:"card"},h("h2",{style:"margin-top:0"},"Done"),"Correct: "+st.r+" · Wrong: "+st.w,h("div",{style:"margin-top:12px"},h("button",{class:"btn p",onclick:build},"Start again"))));
- const q=queue[qi],base=q.options.map(o=>({t:o.t,c:!!o.c})),opts=q.keep_order?base:shuf(base),multi=opts.filter(o=>o.c).length>1;
- const card=h("div",{class:"card"}),meta=h("div",{class:"row mut"},"Question "+(qi+1)+" of "+queue.length);
- if(S.badge)meta.append(h("span",{class:"tag "+q.exam},EX[q.exam]));
- meta.append(h("span",{class:"tag"},["","High","Medium","Low"][q.priority]+" priority"));
- card.append(meta,h("p",{style:"white-space:pre-wrap;font-weight:600"},q.text));
- if(q.image_path)card.append(h("img",{class:"q",src:imgUrl(q.image_path),alt:"Question image"}));
- else if(q.needs_image)card.append(h("div",{class:"mut"},"📷 This question needs a picture that hasn’t been added yet."));
- if(multi)card.append(h("div",{class:"mut"},"Select all that apply."));
- const rows=opts.map(o=>{const inp=h("input",{type:multi?"checkbox":"radio",name:"o"});return{o,inp,r:h("label",{class:"opt"},inp,h("span",{},o.t))}});
- rows.forEach(x=>card.append(x.r));const fb=h("div"),btn=h("button",{class:"btn p"},"Check answer");
- btn.onclick=()=>{if(btn.dataset.done){qi++;return renderQuiz()}
-  if(!rows.some(x=>x.inp.checked))return fb.replaceChildren(h("p",{class:"mut"},"Pick an answer first."));
-  fb.replaceChildren();let good=true;
-  rows.forEach(({o,inp,r})=>{inp.disabled=true;if(o.c)r.classList.add("ok");else if(inp.checked)r.classList.add("bad");if(o.c!==inp.checked)good=false});
-  good?st.r++:st.w++;fb.append(h("p",{style:"font-weight:600;color:var(--"+(good?"ok":"bad")+")"},good?"Correct":"Not quite"));
-  if(q.explanation)fb.append(h("p",{style:"white-space:pre-wrap"},q.explanation));
-  if(!q.verified)fb.append(h("p",{class:"mut"},"Answer not yet double-checked."));
-  btn.textContent=qi+1<queue.length?"Next":"Finish";btn.dataset.done=1};
- card.append(h("div",{style:"margin-top:10px"},btn),fb);box.append(card)}
+async function signIn(){const email=$("#email").value.trim();const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0]}});msg(error?error.message:"Check your email for the login link.")}
+async function checkAccess(){
+  const result=await sb.auth.getSession();session=result.data.session;
+  if(!session){$("#login").classList.remove("hide");$("#app").classList.add("hide");$("#deny").classList.add("hide");return}
+  const email=session.user.email;
+  const[{data:adminRows,error:adminError},{data:allowedRows,error:allowedError}]=await Promise.all([
+    sb.from("admins").select("email").eq("email",email),
+    sb.from("allowed_users").select("email").eq("email",email)
+  ]);
+  if(adminError||allowedError){msg((adminError||allowedError).message);return}
+  admin=(adminRows||[]).length>0;allowed=(allowedRows||[]).length>0||admin;
+  $("#login").classList.add("hide");$("#deny").classList.toggle("hide",allowed);$("#app").classList.toggle("hide",!allowed);
+  $("#authButton").textContent="Sign out";if(allowed){$("#manageTab").classList.toggle("hide",!admin);await load()}
+}
+async function load(){
+  const{data,error}=await sb.from("questions").select("*").order("qnum",{ascending:true});
+  if(error)return msg(error.message);
+  questions=data||[];renderControls();if(admin)renderAdmin();build();
+}
+function filt(){
+  let rows=questions.filter(q=>state.exam==="all"||q.exam===state.exam).filter(q=>state.type==="all"||q.qtype===state.type).filter(q=>q.priority<=state.priority);
+  if(state.flagged)rows=rows.filter(q=>(q.flags||[]).length);
+  if(state.search)rows=rows.filter(q=>(q.text||"").toLowerCase().includes(state.search.toLowerCase()));
+  return rows;
+}
+async function wrongRows(){
+  if(!session)return[];
+  const{data,error}=await sb.from("progress").select("qnum").eq("user_email",session.user.email).eq("correct",false);
+  if(error){msg(error.message);return[]}const nums=new Set((data||[]).map(r=>r.qnum));return filt().filter(q=>nums.has(q.qnum));
+}
+function renderControls(){
+  const c=$("#controls");c.replaceChildren();
+  const select=(label,values,onchange)=>h("label",{class:"s"},label,h("select",{onchange},...values.map(([v,t])=>h("option",{value:v},t))));
+  c.append(h("div",{class:"row"},
+    select("Exam:",[["all","All"],["cysa","CySA+"],["secplus","Security+"],["other","Other"],["unsure","Not sure"]],e=>{state.exam=e.target.value;build()}),
+    select("Type:",[["all","All"],["mcq","MCQ"],["multi","Multi"],["hotspot","Hotspot"],["scenario","Scenario"]],e=>{state.type=e.target.value;build()}),
+    select("Priority:",[["3","All"],["2","High + medium"],["1","High"]],e=>{state.priority=+e.target.value;build()})));
+  c.append(h("div",{class:"row",style:"margin-top:8px"},
+    h("label",{class:"s"},h("input",{type:"checkbox",checked:state.flagged,onchange:e=>{state.flagged=e.target.checked;build()}}),"Only flagged"),
+    h("label",{class:"s"},h("input",{type:"checkbox",checked:state.random,onchange:e=>{state.random=e.target.checked;build()}}),"Random"),
+    h("label",{class:"s"},h("input",{type:"checkbox",checked:state.examLabel,onchange:e=>{state.examLabel=e.target.checked;build()}}),"Show exam label"),
+    h("label",{class:"s"},h("input",{type:"checkbox",checked:wrongOnly,onchange:e=>{wrongOnly=e.target.checked;build()}}),"Review my wrong answers")));
+  c.append(h("div",{class:"row",style:"margin-top:8px"},
+    h("input",{type:"text",placeholder:"Search question text",style:"flex:2",oninput:e=>{state.search=e.target.value;build()}}),
+    h("input",{type:"number",min:"1",placeholder:"Question #",style:"width:120px",id:"goNum"}),
+    h("button",{class:"btn",onclick:goToQuestion},"Go")));
+  c.append(h("div",{class:"mut",style:"margin-top:6px"},filt().length+" of "+questions.length+" questions match"));
+}
+function goToQuestion(){
+  const n=+$("#goNum").value;if(!n)return;const i=queue.findIndex(q=>q.qnum===n);if(i<0)return msg("Question #"+n+" is not in the current filters.");qi=i;renderQuiz();
+}
+async function build(){
+  let rows=wrongOnly?await wrongRows():filt();
+  queue=state.random?shuffle(rows):rows.slice();qi=0;stats={r:0,w:0};renderQuiz();
+}
+async function getSignedImages(q){
+  const images=q.images||[];if(!images.length)return[];
+  const paths=images.map(i=>typeof i==="string"?i:i.path).filter(Boolean);
+  const{data,error}=await sb.storage.from(BK).createSignedUrls(paths,3600);
+  if(error){msg(error.message);return[]}return (data||[]).map((item,i)=>({role:images[i]?.role||"question",url:item.signedUrl}));
+}
+async function saveProgress(q,correct){if(!session)return;await sb.from("progress").upsert({user_email:session.user.email,qnum:q.qnum,correct,at:new Date().toISOString()},{onConflict:"user_email,qnum"});}
+async function renderQuiz(){
+  const box=$("#quiz");box.replaceChildren();
+  if(!questions.length)return box.append(h("div",{class:"card mut"},"No questions yet."));
+  if(!queue.length)return box.append(h("div",{class:"card mut"},"No questions match these filters."));
+  if(qi>=queue.length)return box.append(h("div",{class:"card"},h("h2",{},"Score"),"Correct: "+stats.r+" · Wrong: "+stats.w,h("div",{style:"margin-top:12px"},h("button",{class:"btn p",onclick:build},"Start again"))));
+  const q=queue[qi], card=h("div",{class:"card"});
+  const meta=h("div",{class:"row mut"},"Question "+q.qnum+" · "+(qi+1)+" of "+queue.length);
+  if(state.examLabel)meta.append(h("span",{class:"tag"},EX[q.exam]||"Not sure"));
+  meta.append(h("span",{class:"tag"},["","High","Medium","Low"][q.priority]+" priority"));
+  if((q.flags||[]).includes("community-disagrees")||(q.flags||[]).some(f=>f.startsWith("community-disagrees:"))){
+    const flag=(q.flags||[]).find(f=>f.startsWith("community-disagrees:"));const vote=flag?flag.slice("community-disagrees:".length):"";meta.append(h("span",{class:"tag badge"},"Community disagrees"+(vote?": "+vote:"")));
+  }
+  card.append(meta,h("p",{style:"white-space:pre-wrap;font-weight:600"},q.text||""));
+  const signed=await getSignedImages(q);
+  if(q.qtype==="mcq"||q.qtype==="multi"){
+    const base=(q.options||[]).map(o=>({t:o.t,c:!!o.c})),opts=q.keep_order?base:shuffle(base),multi=q.qtype==="multi";
+    if(multi)card.append(h("div",{class:"mut"},"Select all that apply."));
+    const rows=opts.map(o=>{const inp=h("input",{type:multi?"checkbox":"radio",name:"answer"});return{o,inp,row:h("label",{class:"opt"},inp,h("span",{},o.t))}});
+    rows.forEach(r=>card.append(r.row));const feedback=h("div"),button=h("button",{class:"btn p"},"Check answer");
+    button.onclick=async()=>{if(button.dataset.done){qi++;return renderQuiz()}
+      if(!rows.some(r=>r.inp.checked))return feedback.replaceChildren(h("p",{class:"mut"},"Pick an answer first."));
+      let good=true;rows.forEach(r=>{r.inp.disabled=true;if(r.o.c)r.row.classList.add("ok");else if(r.inp.checked)r.row.classList.add("bad");if(r.o.c!==r.inp.checked)good=false});
+      good?stats.r++:stats.w++;await saveProgress(q,good);feedback.replaceChildren(h("p",{style:"font-weight:600;color:"+ (good?"var(--ok)":"var(--bad)")},good?"Correct":"Not quite"));
+      if(q.explanation)feedback.append(h("p",{style:"white-space:pre-wrap"},q.explanation));if(!q.verified)feedback.append(h("p",{class:"mut"},"Answer not yet double-checked."));
+      button.textContent=qi+1<queue.length?"Next":"Finish";button.dataset.done="1"};
+    signed.filter(i=>i.role==="question").forEach(i=>card.append(h("img",{class:"q",src:i.url,alt:"Question image",onclick:e=>window.open(e.target.src,"_blank")})));
+    card.append(h("div",{style:"margin-top:10px"},button),feedback);
+  }else{
+    signed.filter(i=>i.role==="question").forEach(i=>card.append(h("img",{class:"q",src:i.url,alt:"Question image",onclick:e=>window.open(e.target.src,"_blank")})));
+    const reveal=h("button",{class:"btn p"},"Reveal answer"), feedback=h("div");
+    reveal.onclick=()=>{reveal.disabled=true;signed.filter(i=>i.role==="answer").forEach(i=>feedback.append(h("img",{class:"q",src:i.url,alt:"Answer image",onclick:e=>window.open(e.target.src,"_blank")})));if(q.answer_text)feedback.append(h("p",{style:"white-space:pre-wrap"},q.answer_text));feedback.append(h("div",{class:"row"},h("button",{class:"btn",onclick:()=>recordSelf(q,true)},"I got it"),h("button",{class:"btn d",onclick:()=>recordSelf(q,false)},"I missed it")))};
+    card.append(h("div",{style:"margin-top:10px"},reveal),feedback);
+  }
+  box.append(card);
+}
+async function recordSelf(q,got){got?stats.r++:stats.w++;await saveProgress(q,got);qi++;await renderQuiz()}
 
-/* manage */
-const upd=async(id,patch)=>{const{error}=await sb.from("questions").update(patch).eq("id",id);if(error)msg(error.message);load()};
-function renderList(){const l=$("#list");l.replaceChildren(h("h2",{style:"margin-top:0;font-size:1.05rem"},"All questions ("+Q.length+")"));
- Q.forEach(q=>{const sel=(k,pairs)=>h("select",{onchange:e=>upd(q.id,{[k]:k==="priority"?+e.target.value:e.target.value})},...pairs.map(([v,t])=>h("option",{value:v,selected:String(v)===String(q[k])},t)));
-  const chk=(k,l)=>h("label",{class:"s"},h("input",{type:"checkbox",checked:!!q[k],onchange:e=>upd(q.id,{[k]:e.target.checked})}),l);
-  const up=h("input",{type:"file",accept:"image/*",class:"hide",onchange:async e=>{const f=e.target.files[0];if(!f)return;
-   const p=q.id+"-"+Date.now()+"."+(f.name.split(".").pop()||"png"),r=await sb.storage.from(BK).upload(p,f);if(r.error)return msg(r.error.message);
-   if(q.image_path)await sb.storage.from(BK).remove([q.image_path]);upd(q.id,{image_path:p,needs_image:true})}});
-  const del=async()=>{if(pend===q.id){pend=null;if(q.image_path)await sb.storage.from(BK).remove([q.image_path]);const{error}=await sb.from("questions").delete().eq("id",q.id);if(error)msg(error.message);load()}else{pend=q.id;setTimeout(()=>{pend=null;renderList()},3000);renderList()}};
-  l.append(h("div",{class:"mrow"},h("div",{style:"white-space:pre-wrap"},q.text),h("div",{class:"mut"},q.options.map(o=>(o.c?"✔ ":"• ")+o.t).join("  |  ")),
-   q.image_path?h("img",{class:"q",src:imgUrl(q.image_path),alt:"",style:"max-height:120px"}):"",
-   h("div",{class:"row",style:"margin-top:6px"},sel("exam",Object.entries(EX)),sel("priority",[[1,"High"],[2,"Medium"],[3,"Low"]]),chk("needs_image","needs picture"),chk("verified","verified"),chk("keep_order","keep option order"),
-    h("button",{class:"btn",onclick:()=>up.click()},q.image_path?"Replace picture":"Add picture"),up,h("button",{class:"btn d",onclick:del},pend===q.id?"Tap again to delete":"Delete"))))})}
-const ok=(o,c)=>o.length>=2&&c.length>=1&&c.every(i=>Number.isInteger(i)&&i>=0&&i<o.length);
-const mk=(t,o,c,x)=>({text:t,options:o.map((s,i)=>({t:s,c:c.includes(i)})),keep_order:o.some(s=>KEEP.test(s)),...x});
-async function addRows(rows){const{data,error}=await sb.from("questions").upsert(rows,{onConflict:"text_key",ignoreDuplicates:true}).select("id");
- if(error)return msg(error.message);msg("Added "+data.length+", skipped "+(rows.length-data.length)+" duplicate(s).");load()}
-$("#aAdd").onclick=async()=>{const ln=$("#aO").value.split("\n").map(s=>s.trim()).filter(Boolean),t=$("#aQ").value.trim(),o=ln.map(s=>s.replace(/^\*\s*/,"")),c=ln.map((s,i)=>s[0]==="*"?i:-1).filter(i=>i>=0);
- if(!t||!ok(o,c))return msg("Need a question, 2+ options and at least one * correct option.");
- await addRows([mk(t,o,c,{explanation:$("#aE").value.trim(),exam:$("#aX").value,priority:+$("#aP").value,needs_image:$("#aI").checked})]);["#aQ","#aO","#aE"].forEach(s=>$(s).value="")};
-$("#bGo").onclick=async()=>{let a;try{a=JSON.parse($("#bJ").value)}catch(e){return msg("That isn’t valid JSON.")}
- if(!Array.isArray(a))return msg("Expected a JSON array.");const rows=[],bad=[];
- a.forEach((x,i)=>{const o=Array.isArray(x.options)?x.options.map(String):[],c=x.correct||[];if(!x.text||!ok(o,c))return bad.push(i+1);
-  rows.push(mk(String(x.text),o,c,{explanation:x.explanation||"",exam:EX[x.exam]?x.exam:"unsure",priority:[1,2,3].includes(x.priority)?x.priority:2,needs_image:!!x.needsImage,verified:!!x.verified}))});
- if(bad.length)return msg("Fix these item numbers first (need text, 2+ options, valid correct): "+bad.join(", "));
- await addRows(rows);$("#bJ").value=""};
+function tab(manage){$("#study").classList.toggle("hide",manage);$("#manage").classList.toggle("hide",!manage);$("#studyTab").classList.toggle("on",!manage);$("#manageTab").classList.toggle("on",manage)}
+async function addQuestion(){
+  const text=$("#aQ").value.trim(),lines=$("#aO").value.split("\n").map(s=>s.trim()).filter(Boolean),options=lines.map(s=>s.replace(/^\*\s*/,"")),correct=lines.map((s,i)=>s.startsWith("*")?i:-1).filter(i=>i>=0);
+  if(!text||options.length<2||!correct.length)return msg("Need a question, 2+ options, and at least one * correct option.");
+  const keepRe=/\b(all|none|both|neither)\b[^|]*\b(above|these|them)\b|\b[A-E]\s*(and|&)\s*[A-E]\b/i;
+  const row={text,options:options.map((t,i)=>({t,c:correct.includes(i)})),explanation:$("#aE").value.trim(),qtype:$("#aType").value,exam:$("#aExam").value,priority:+$("#aPriority").value,keep_order:options.some(t=>keepRe.test(t)),answer_text:"",votes:{},flags:[],images:[],verified:false};
+  const{error}=await sb.from("questions").insert(row);if(error)return msg(error.message);$("#aQ").value="";$("#aO").value="";$("#aE").value="";await load();
+}
+async function renderAdmin(){
+  const l=$("#list");l.replaceChildren(h("h2",{},"All questions ("+questions.length+")"));
+  questions.forEach(q=>{const row=h("div",{class:"mrow"},h("div",{style:"white-space:pre-wrap"},q.text));
+    const answer=h("input",{type:"text",value:q.answer_text||"",placeholder:"Answer text",onchange:async e=>{const{error}=await sb.from("questions").update({answer_text:e.target.value}).eq("id",q.id);if(error)msg(error.message)}});
+    const verified=h("label",{class:"s"},h("input",{type:"checkbox",checked:!!q.verified,onchange:async e=>{const{error}=await sb.from("questions").update({verified:e.target.checked}).eq("id",q.id);if(error)msg(error.message)}}),"verified");
+    const letters=h("input",{type:"text",value:q.answer_letters||"",placeholder:"Answer letters",style:"max-width:180px",onchange:async e=>{const{error}=await sb.from("questions").update({answer_letters:e.target.value.trim()}).eq("id",q.id);if(error)msg(error.message)}});
+    row.append(h("div",{class:"row",style:"margin-top:6px"},letters,answer,verified));
+    (q.images||[]).forEach((image,i)=>{
+      const role=h("select",{value:image.role||"question",onchange:async e=>{
+        const images=(q.images||[]).map((v,j)=>j===i?{...v,role:e.target.value}:v);
+        const{error}=await sb.from("questions").update({images}).eq("id",q.id);
+        if(error)msg(error.message);
+      }},h("option",{value:"question",selected:(image.role||"question")==="question"},"Question"),h("option",{value:"answer",selected:image.role==="answer"},"Answer"));
+      row.append(h("div",{class:"row"},h("span",{class:"mut"},"Image "+(i+1)),role));
+    });
+    const replace=h("input",{type:"file",accept:"image/*",class:"hide",onchange:async e=>{
+      const file=e.target.files[0];if(!file)return;
+      const k=(q.images||[]).length+1,name=`q${q.qnum||q.id}-${k}.webp`;
+      const upload=await sb.storage.from(BK).upload(name,file,{upsert:true,contentType:file.type||"image/webp"});
+      if(upload.error)return msg(upload.error.message);
+      const images=[...(q.images||[])].map(v=>typeof v==="string"?{path:v,role:"question"}:v);
+      images.push({path:name,role:"question"});
+      const{error}=await sb.from("questions").update({images,needs_image:true}).eq("id",q.id);
+      if(error)return msg(error.message);await load();
+    }});
+    row.append(h("div",{class:"row",style:"margin-top:6px"},h("button",{class:"btn",onclick:()=>replace.click()},"Add/replace image"),replace));
+    l.append(row);
+  });
+}
 
-/* auth + boot */
-function tab(m){$("#study").classList.toggle("hide",m);$("#manage").classList.toggle("hide",!m);$("#tS").classList.toggle("on",!m);$("#tM").classList.toggle("on",m)}
-$("#tS").onclick=()=>tab(false);$("#tM").onclick=()=>tab(true);
-$("#aB").onclick=async()=>{if(admin){await sb.auth.signOut();location.reload()}else $("#login").classList.toggle("hide")};
-$("#send").onclick=async()=>{const{error}=await sb.auth.signInWithOtp({email:$("#em").value.trim(),options:{emailRedirectTo:location.href.split("#")[0]}});msg(error?error.message:"Check your email for the login link.")};
-(async()=>{renderFilters();
- try{const{data:{session}}=await sb.auth.getSession();
-  if(session){const{data}=await sb.from("admins").select("email");admin=!!(data&&data.length);$("#aB").textContent=admin?"Sign out":"Admin login";if(admin)$("#tM").classList.remove("hide")}}
- catch(e){}
- load()})();
-</script></body></html>
+$("#sendLink").onclick=signIn;$("#authButton").onclick=async()=>{if(session){await sb.auth.signOut();location.reload()}else $("#login").classList.toggle("hide")};
+$("#studyTab").onclick=()=>tab(false);$("#manageTab").onclick=()=>tab(true);$("#aAdd").onclick=addQuestion;
+$("#bulkImport").onclick=async()=>{
+  let rows;
+  try{rows=JSON.parse($("#bulkJson").value)}catch(e){return msg("That isn't valid JSON.");}
+  if(!Array.isArray(rows))return msg("Expected a JSON array.");
+  const normalized=[],bad=[];
+  rows.forEach((q,i)=>{
+    const options=Array.isArray(q.options)?q.options.map(String):[];
+    const correct=Array.isArray(q.correct)?q.correct:[];
+    if(!q.text||options.length<2||!correct.length||correct.some(n=>!Number.isInteger(n)||n<0||n>=options.length))bad.push(i+1);
+    else normalized.push({qnum:q.qnum,text:String(q.text),options:options.map((t,j)=>({t,c:correct.includes(j)})),explanation:q.explanation||"",exam:EX[q.exam]?q.exam:"unsure",priority:[1,2,3].includes(q.priority)?q.priority:2,qtype:q.type||"mcq",answer_text:q.answer_text||"",answer_letters:q.answer_letters||"",votes:q.votes||{},flags:q.flags||[],images:q.images||[],needs_image:!!(q.images&&q.images.length),verified:!!q.verified,keep_order:options.some(t=>/\b(all|none|both|neither)\b[^|]*\b(above|these|them)\b|\b[A-E]\s*(and|&)\s*[A-E]\b/i.test(t))});
+  });
+  if(bad.length)return msg("Fix items: "+bad.join(", "));
+  const{error}=await sb.from("questions").upsert(normalized,{onConflict:"qnum",ignoreDuplicates:false});
+  if(error)return msg(error.message);
+  $("#bulkJson").value="";await load();msg("Imported "+normalized.length+" questions.");
+};
+window.addEventListener("hashchange",checkAccess);
+(async()=>{await checkAccess()})();
+</script>
+</body>
+</html>
